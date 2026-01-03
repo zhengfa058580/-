@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧工坊</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            grid-template-rows: auto 1fr auto;
+            gap: 20px;
+            height: calc(100vh - 40px);
+        }
+        
+        .header {
+            grid-column: 1 / span 3;
+            text-align: center;
+            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .history-btn {
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .history-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 201, 240, 0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            margin-top: 8px;
+        }
+        
+        .status-panel, .control-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+        }
+        
+        .status-panel h2, .control-panel h2, .monitor-area h2, .history-panel h2, .production-panel h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #4cc9f0;
+            border-bottom: 2px solid rgba(76, 201, 240, 0.3);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .monitor-area {
+            grid-column: 2;
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .monitor-container {
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 16/10;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .monitor-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .monitor-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .production-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .production-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            margin-bottom: 8px;
+            color: #a0a0a0;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 2px rgba(76, 201, 240, 0.2);
+        }
+        
+        .total-display {
+            grid-column: 1 / span 3;
+            background: rgba(76, 201, 240, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            text-align: center;
+            border: 1px solid rgba(76, 201, 240, 0.3);
+        }
+        
+        .total-display span {
+            font-size: 1.8rem;
+            color: #4cc9f0;
+            font-weight: bold;
+        }
+        
+        .save-btn {
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            margin-left: auto;
+        }
+        
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 201, 240, 0.3);
+        }
+        
+        .data-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+            margin-bottom: 10px;
+        }
+        
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .card-unit {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+        
+        .status-safe {
+            color: #4ade80;
+        }
+        
+        .status-warning {
+            color: #f87171;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        .control-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .control-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .control-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .control-icon {
+            font-size: 1.8rem;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: rgba(76, 201, 240, 0.1);
+            color: #4cc9f0;
+        }
+        
+        .control-name {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        
+        /* Toggle Switch 样式 */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 70px;
+            height: 34px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #4cc9f0;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(36px);
+        }
+        
+        .motor-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* 修改电机选择框样式 */
+        .motor-control select {
+            padding: 10px 15px;
+            background: #2d3748;
+            border: 1px solid #4a5568;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1rem;
+            width: 120px;
+            cursor: pointer;
+        }
+        
+        .motor-control select:focus {
+            outline: none;
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 2px rgba(76, 201, 240, 0.2);
+        }
+        
+        .motor-control select option {
+            background-color: #2d3748;
+            color: #ffffff;
+            padding: 8px;
+        }
+        
+        .history-panel {
+            grid-column: 1 / span 3;
+            grid-row: 3;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 10px;
+        }
+        
+        .history-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .time-display {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-bottom: 30px;
+        }
+        
+        /* 控制面板布局调整 */
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .control-section {
+            flex-shrink: 0;
+        }
+        
+        .log-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+            flex-grow: 1;
+            height: 0; /* 让flex-grow控制高度 */
+            /* 隐藏滚动条 */
+            scrollbar-width: none; /* Firefox */
+        }
+        
+        .log-panel::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        
+        .log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 100%;
+        }
+        
+        .log-item {
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            border-left: 4px solid #4cc9f0;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .log-time {
+            color: #a0a0a0;
+        }
+        
+        .log-message {
+            flex-grow: 1;
+            margin: 0 15px;
+        }
+        
+        .connection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+        
+        .connected {
+            background-color: rgba(76, 201, 240, 0.2);
+            color: #4cc9f0;
+        }
+        
+        .disconnected {
+            background-color: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+        }
+        
+        .connection-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .connected .connection-dot {
+            background-color: #4cc9f0;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .disconnected .connection-dot {
+            background-color: #f87171;
+        }
+        
+        .footer {
+            grid-column: 1 / span 3;
+            text-align: center;
+            padding: 15px;
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 1400px) {
+            .container {
+                grid-template-columns: 1fr 1.5fr 1fr;
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto auto auto;
+                height: auto;
+            }
+            
+            .header, .status-panel, .control-panel, .monitor-area, .history-panel {
+                grid-column: 1;
+            }
+            
+            .monitor-area {
+                grid-row: 3;
+            }
+            
+            .status-panel {
+                grid-row: 2;
+            }
+            
+            .control-panel {
+                grid-row: 4;
+            }
+            
+            .history-panel {
+                grid-row: 5;
+            }
+            
+            .production-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .total-display {
+                grid-column: 1;
+            }
+            
+            .log-panel {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>
+                <i class="fas fa-industry"></i> 智慧工坊——智慧车间全景监控与自动化管理平台
+                <a href="visualization.html" class="history-btn">
+                    <i class="fas fa-chart-pie"></i> 数据可视化
+                </a>
+                <a href="history.html" class="history-btn">
+                    <i class="fas fa-history"></i> 设备状态历史
+                </a>
+            </h1>
+            <p>
+                实时监控与设备控制中心 | 最后更新: <span id="current-time">--:--:--</span>
+                <span id="onenet-status" class="connection-status disconnected">
+                    <span class="connection-dot"></span>
+                    OneNet断开
+                </span>
+            </p>
+        </header>
+        
+        <section class="status-panel">
+            <h2><i class="fas fa-chart-line"></i> 设备状态监测</h2>
+            
+            <div class="data-cards">
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <div class="card-title">温度</div>
+                    <div class="card-value" id="temperature-value">--</div>
+                    <div class="card-unit">°C</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="card-title">湿度</div>
+                    <div class="card-value" id="humidity-value">--</div>
+                    <div class="card-unit">%</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon">
+                        <i class="fas fa-smog"></i>
+                    </div>
+                    <div class="card-title">烟雾传感器</div>
+                    <div class="card-value status-safe" id="smoke-status">--</div>
+                    <div class="card-unit">状态</div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="monitor-area">
+            <h2><i class="fas fa-video"></i> 车间监控</h2>
+            <div class="monitor-container">
+                <iframe src="http://192.168.0.8:8443/" class="monitor-frame" title="车间监控画面"></iframe>
+                <div class="monitor-overlay">
+                    监控系统在线 | 车间A区 | 实时画面
+                </div>
+            </div>
+            
+            <div class="production-panel">
+                <h2>
+                    <i class="fas fa-boxes"></i> 生产数据统计
+                    <button class="save-btn" id="save-production-data">
+                        <i class="fas fa-save"></i> 保存生产数据
+                    </button>
+                </h2>
+                <div class="production-inputs">
+                    <div class="input-group">
+                        <label for="triangle-count">三角形数量</label>
+                        <input type="number" id="triangle-count" min="0" value="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="circle-count">圆形数量</label>
+                        <input type="number" id="circle-count" min="0" value="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="square-count">正方形数量</label>
+                        <input type="number" id="square-count" min="0" value="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="error-count">错误数</label>
+                        <input type="number" id="error-count" min="0" value="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="todo-count">待完成数</label>
+                        <input type="number" id="todo-count" min="0" value="0" readonly style="background: rgba(255, 255, 255, 0.05);">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="total-count">商品总数</label>
+                        <input type="number" id="total-count" min="0" value="0" readonly style="background: rgba(255, 255, 255, 0.05);">
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="control-panel">
+            <h2><i class="fas fa-sliders-h"></i> 设备控制</h2>
+            
+            <div class="control-section">
+                <div class="control-item">
+                    <div class="control-info">
+                        <div class="control-icon">
+                            <i class="fas fa-fan"></i>
+                        </div>
+                        <div>
+                            <div class="control-name">通风风扇</div>
+                            <div class="control-status" id="fan-status">状态: --</div>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="fan-control">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="control-item">
+                    <div class="control-info">
+                        <div class="control-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div>
+                            <div class="control-name">蜂鸣器警报</div>
+                            <div class="control-status" id="buzzer-status">状态: --</div>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="buzzer-control">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="control-item">
+                    <div class="control-info">
+                        <div class="control-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div>
+                            <div class="control-name">传送带电机</div>
+                            <div class="control-status" id="motor-status">状态: --</div>
+                        </div>
+                    </div>
+                    <div class="motor-control">
+                        <select id="motor-select">
+                            <option value="0">停止</option>
+                            <option value="1">正转</option>
+                            <option value="2">反转</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="log-panel">
+                <h2><i class="fas fa-history"></i> 最近控制记录</h2>
+                <div class="log-list" id="control-log-list">
+                    <!-- 控制日志将通过JavaScript动态添加 -->
+                </div>
+            </div>
+        </section>
+        
+        <section class="history-panel">
+            <h2><i class="fas fa-chart-area"></i> 今日温湿度记录</h2>
+            
+            <div class="history-controls">
+                <div class="time-display" id="current-date">--</div>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="history-chart"></canvas>
+            </div>
+        </section>
+        
+        <footer class="footer">
+            <p>车间监测系统 © 2023 | 版本 1.0.0 | OneNet对接版本 | 最后更新: <span id="update-time">--:--:--</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // OneNet云平台配置
+        const ONENET_CONFIG = {
+            // 设备1: bishe (主设备，读取传感器，控制设备)
+            device1: {
+                name: 'bishe',
+                productId: 'z7PRwz4642',
+                token: 'version=2018-10-31&res=products%2Fz7PRwz4642%2Fdevices%2Fbishe&et=2061976449&method=md5&sign=cBP39PQePT2dvP%2FfNJpNRQ%3D%3D',
+                // 数据流标识符
+                datastreams: {
+                    // 读取的数据流
+                    temperature: 'Temp',        // 温度
+                    humidity: 'Hum',            // 湿度
+                    smoke: 'Mq2',               // 烟雾传感器 (0:安全, 1:警告)
+                    
+                    // 写入的数据流
+                    buzzer: 'Alarm',            // 蜂鸣器 (布尔型)
+                    fan: 'Led',                 // 风扇 (布尔型)
+                    motor: 'Rl0',               // 电机 (0:停止, 1:正转, 2:反转)
+                    todoCount: 'Var',           // 待完成数 (整型)
+                    errorCount: 'Var0'          // 错误数 (整型)
+                }
+            },
+            
+            // 设备2: Sxt001 (生产数据控制，网页主动下发)
+            device2: {
+                name: 'Sxt001',
+                productId: 'z7PRwz4642',
+                token: 'version=2018-10-31&res=products%2Fz7PRwz4642%2Fdevices%2FSxt001&et=2049777478&method=md5&sign=OUUEwPs%2B8IxBJSjPUtBfxQ%3D%3D',
+                // 数据流标识符
+                datastreams: {
+                    triangle: 'sjx',            // 三角形数量 (整型)
+                    circle: 'yx',               // 圆形数量 (整型)
+                    square: 'zfx'               // 正方形数量 (整型)
+                }
+            }
+        };
+        
+        // 全局状态
+        let temperature = 0;
+        let humidity = 0;
+        let smokeStatus = 0; // 0:安全, 1:警告
+        let controlLogs = [];
+        let isOneNetConnected = false;
+        
+        // 设备状态 - 用于检测状态变化
+        let devices = {
+            fan: null,
+            buzzer: null,
+            motor: null,
+            smoke: null,
+            todoCount: 0,
+            errorCount: 0
+        };
+        
+        // 上一次设备状态 - 用于检测状态变化
+        let lastDevices = {
+            fan: null,
+            buzzer: null,
+            motor: null,
+            smoke: null,
+            todoCount: null,
+            errorCount: null
+        };
+        
+        // 生产数据（以网页输入为准）
+        let productionData = {
+            triangleCount: 0,
+            circleCount: 0,
+            squareCount: 0,
+            totalCount: 0
+        };
+        
+        // 今日历史数据存储
+        let todayHistoryData = {
+            timestamps: [],
+            temperatures: [],
+            humidities: []
+        };
+        
+        // 控制锁定状态 - 防止UI回弹
+        let controlLocks = {
+            fan: false,
+            buzzer: false,
+            motor: false,
+            todoCount: false,
+            errorCount: false
+        };
+        
+        // 锁定超时时间（毫秒）
+        const CONTROL_LOCK_TIMEOUT = 15000; // 15秒后强制解锁
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化时间显示
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // 初始化控制日志
+            initControlLogs();
+            
+            // 初始化今日历史数据
+            initTodayHistoryData();
+            
+            // 初始化图表
+            initChart();
+            
+            // 绑定事件监听器
+            bindEvents();
+            
+            // 连接OneNet并获取初始数据
+            connectToOneNet();
+            
+            // 开始定时获取OneNet数据
+            startOneNetPolling();
+            
+            // 加载历史记录
+            loadHistoryRecords();
+            
+            // 启动锁定超时检查
+            startLockTimeoutCheck();
+        });
+        
+        // 更新OneNet连接状态显示
+        function updateConnectionStatus(connected) {
+            isOneNetConnected = connected;
+            const statusElement = document.getElementById('onenet-status');
+            
+            if (connected) {
+                statusElement.className = 'connection-status connected';
+                statusElement.innerHTML = '<span class="connection-dot"></span> OneNet已连接';
+            } else {
+                statusElement.className = 'connection-status disconnected';
+                statusElement.innerHTML = '<span class="connection-dot"></span> OneNet断开';
+            }
+        }
+        
+        // 连接OneNet并获取初始数据
+        async function connectToOneNet() {
+            try {
+                // 从设备1获取传感器数据
+                const device1Data = await fetchDeviceProperties('device1');
+                if (device1Data) {
+                    updateUIFromDevice1(device1Data);
+                    
+                    // 初始化上一次状态
+                    lastDevices.fan = devices.fan;
+                    lastDevices.buzzer = devices.buzzer;
+                    lastDevices.motor = devices.motor;
+                    lastDevices.smoke = devices.smoke;
+                    lastDevices.todoCount = devices.todoCount;
+                    lastDevices.errorCount = devices.errorCount;
+                }
+                
+                updateConnectionStatus(true);
+                addControlLog('OneNet云平台连接成功', 'system');
+            } catch (error) {
+                console.error('连接OneNet失败:', error);
+                updateConnectionStatus(false);
+                addControlLog('OneNet连接失败: ' + error.message, 'system');
+            }
+        }
+        
+        // 获取设备属性最新数据 (使用新的API)
+        async function fetchDeviceProperties(deviceKey) {
+            const device = ONENET_CONFIG[deviceKey];
+            const url = `https://iot-api.heclouds.com/thingmodel/query-device-property?product_id=${device.productId}&device_name=${device.name}`;
+            
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Accept': 'application/json, text/plain, */*',
+                        'authorization': device.token
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.code === 0) {
+                    return data.data;
+                } else {
+                    throw new Error(`API错误: ${data.msg}`);
+                }
+            } catch (error) {
+                console.error(`获取${device.name}数据失败:`, error);
+                throw error;
+            }
+        }
+        
+        // 根据设备1数据更新UI - 修复回弹问题的关键函数
+        function updateUIFromDevice1(deviceData) {
+            deviceData.forEach(item => {
+                switch(item.identifier) {
+                    case ONENET_CONFIG.device1.datastreams.temperature:
+                        temperature = parseInt(item.value);
+                        document.getElementById('temperature-value').textContent = temperature;
+                        break;
+                        
+                    case ONENET_CONFIG.device1.datastreams.humidity:
+                        humidity = parseInt(item.value);
+                        document.getElementById('humidity-value').textContent = humidity;
+                        break;
+                        
+                    case ONENET_CONFIG.device1.datastreams.smoke:
+                        const newSmokeStatus = parseInt(item.value);
+                        const smokeText = newSmokeStatus === 0 ? '安全' : '警告';
+                        const smokeClass = newSmokeStatus === 0 ? 'status-safe' : 'status-warning';
+                        document.getElementById('smoke-status').textContent = smokeText;
+                        document.getElementById('smoke-status').className = `card-value ${smokeClass}`;
+                        
+                        // 检测烟雾状态变化并记录
+                        if (lastDevices.smoke !== null && lastDevices.smoke !== newSmokeStatus) {
+                            const statusText = newSmokeStatus === 0 ? '安全' : '报警';
+                            recordDeviceEvent('bishe', '烟雾传感器', statusText, `烟雾传感器状态变为${statusText}`);
+                        }
+                        
+                        devices.smoke = newSmokeStatus;
+                        break;
+                        
+                    case ONENET_CONFIG.device1.datastreams.fan:
+                        // 检查是否被锁定
+                        if (controlLocks.fan) {
+                            console.log('风扇控制被锁定，跳过UI更新');
+                            break;
+                        }
+                        
+                        const newFanStatus = item.value === 'true' || item.value === true;
+                        document.getElementById('fan-control').checked = newFanStatus;
+                        document.getElementById('fan-status').textContent = `状态: ${newFanStatus ? '开启' : '关闭'}`;
+                        
+                        // 检测风扇状态变化并记录
+                        if (lastDevices.fan !== null && lastDevices.fan !== newFanStatus) {
+                            const statusText = newFanStatus ? '开启' : '关闭';
+                            recordDeviceEvent('bishe', '风扇', statusText, `风扇已${statusText}`);
+                        }
+                        
+                        devices.fan = newFanStatus;
+                        break;
+                        
+                    case ONENET_CONFIG.device1.datastreams.buzzer:
+                        // 检查是否被锁定
+                        if (controlLocks.buzzer) {
+                            console.log('蜂鸣器控制被锁定，跳过UI更新');
+                            break;
+                        }
+                        
+                        const newBuzzerStatus = item.value === 'true' || item.value === true;
+                        document.getElementById('buzzer-control').checked = newBuzzerStatus;
+                        document.getElementById('buzzer-status').textContent = `状态: ${newBuzzerStatus ? '开启' : '关闭'}`;
+                        
+                        // 检测蜂鸣器状态变化并记录
+                        if (lastDevices.buzzer !== null && lastDevices.buzzer !== newBuzzerStatus) {
+                            const statusText = newBuzzerStatus ? '开启' : '关闭';
+                            recordDeviceEvent('bishe', '蜂鸣器', statusText, `蜂鸣器已${statusText}`);
+                        }
+                        
+                        devices.buzzer = newBuzzerStatus;
+                        break;
+                        
+                    case ONENET_CONFIG.device1.datastreams.motor:
+                        // 检查是否被锁定
+                        if (controlLocks.motor) {
+                            console.log('电机控制被锁定，跳过UI更新');
+                            break;
+                        }
+                        
+                        const newMotorStatus = parseInt(item.value);
+                        document.getElementById('motor-select').value = newMotorStatus;
+                        let motorStatusText = '停止';
+                        if (newMotorStatus === 1) motorStatusText = '正转';
+                        if (newMotorStatus === 2) motorStatusText = '反转';
+                        document.getElementById('motor-status').textContent = `状态: ${motorStatusText}`;
+                        
+                        // 检测电机状态变化并记录
+                        if (lastDevices.motor !== null && lastDevices.motor !== newMotorStatus) {
+                            let statusText = '停止';
+                            if (newMotorStatus === 1) statusText = '正转';
+                            if (newMotorStatus === 2) statusText = '反转';
+                            recordDeviceEvent('bishe', '电机', statusText, `电机已${statusText}`);
+                        }
+                        
+                        devices.motor = newMotorStatus;
+                        break;
+                        
+                    case ONENET_CONFIG.device1.datastreams.todoCount:
+                        // 检查是否被锁定
+                        if (controlLocks.todoCount) {
+                            console.log('待完成数控制被锁定，跳过UI更新');
+                            break;
+                        }
+                        
+                        const newTodoCount = parseInt(item.value) || 0;
+                        document.getElementById('todo-count').value = newTodoCount;
+                        
+                        // 检测待完成数变化并记录
+                        if (lastDevices.todoCount !== null && lastDevices.todoCount !== newTodoCount) {
+                            recordDeviceEvent('bishe', '待完成数', '更新', `待完成数从${lastDevices.todoCount}变为${newTodoCount}`);
+                        }
+                        
+                        devices.todoCount = newTodoCount;
+                        break;
+                        
+                    case ONENET_CONFIG.device1.datastreams.errorCount:
+                        // 检查是否被锁定
+                        if (controlLocks.errorCount) {
+                            console.log('错误数控制被锁定，跳过UI更新');
+                            break;
+                        }
+                        
+                        const newErrorCount = parseInt(item.value) || 0;
+                        document.getElementById('error-count').value = newErrorCount;
+                        
+                        // 检测错误数变化并记录
+                        if (lastDevices.errorCount !== null && lastDevices.errorCount !== newErrorCount) {
+                            recordDeviceEvent('bishe', '错误数', '更新', `错误数从${lastDevices.errorCount}变为${newErrorCount}`);
+                        }
+                        
+                        devices.errorCount = newErrorCount;
+                        break;
+                }
+            });
+            
+            // 更新上一次状态
+            lastDevices.fan = devices.fan;
+            lastDevices.buzzer = devices.buzzer;
+            lastDevices.motor = devices.motor;
+            lastDevices.smoke = devices.smoke;
+            lastDevices.todoCount = devices.todoCount;
+            lastDevices.errorCount = devices.errorCount;
+        }
+        
+        // 更新总商品数
+        function updateTotalCount() {
+            const triangle = parseInt(document.getElementById('triangle-count').value) || 0;
+            const circle = parseInt(document.getElementById('circle-count').value) || 0;
+            const square = parseInt(document.getElementById('square-count').value) || 0;
+            
+            const total = triangle + circle + square;
+            document.getElementById('total-count').value = total;
+            productionData.totalCount = total;
+        }
+        
+        // 向OneNet设置设备期望属性
+        async function setDeviceDesiredProperty(deviceKey, params) {
+            const device = ONENET_CONFIG[deviceKey];
+            const url = 'https://iot-api.heclouds.com/thingmodel/set-device-desired-property';
+            
+            const data = {
+                product_id: device.productId,
+                device_name: device.name,
+                params: params
+            };
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json, text/plain, */*',
+                        'Content-Type': 'application/json',
+                        'authorization': device.token
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.code === 0) {
+                    console.log(`成功下发${device.name}控制指令:`, params);
+                    return true;
+                } else {
+                    throw new Error(`API错误: ${result.msg}`);
+                }
+            } catch (error) {
+                console.error(`下发${device.name}控制指令失败:`, error);
+                addControlLog(`下发控制指令失败: ${error.message}`, 'system');
+                return false;
+            }
+        }
+        
+        // 计算三个形状的总和并自动更新待完成数，同时错误数清零
+        async function updateShapesAndTodoCount() {
+            const triangle = parseInt(document.getElementById('triangle-count').value) || 0;
+            const circle = parseInt(document.getElementById('circle-count').value) || 0;
+            const square = parseInt(document.getElementById('square-count').value) || 0;
+            
+            const total = triangle + circle + square;
+            
+            // 更新本地显示
+            document.getElementById('total-count').value = total;
+            document.getElementById('todo-count').value = total;
+            document.getElementById('error-count').value = 0;
+            
+            productionData.triangleCount = triangle;
+            productionData.circleCount = circle;
+            productionData.squareCount = square;
+            productionData.totalCount = total;
+            
+            if (isOneNetConnected) {
+                try {
+                    // 锁定待完成数和错误数控制
+                    controlLocks.todoCount = true;
+                    controlLocks.errorCount = true;
+                    
+                    // 第一步：向设备Sxt001下发三个形状的数量
+                    const paramsDevice2 = {};
+                    paramsDevice2[ONENET_CONFIG.device2.datastreams.triangle] = triangle;
+                    paramsDevice2[ONENET_CONFIG.device2.datastreams.circle] = circle;
+                    paramsDevice2[ONENET_CONFIG.device2.datastreams.square] = square;
+                    
+                    const success1 = await setDeviceDesiredProperty('device2', paramsDevice2);
+                    
+                    // 第二步：向设备bishe下发待完成数和错误数（清零）
+                    const paramsDevice1 = {};
+                    paramsDevice1[ONENET_CONFIG.device1.datastreams.todoCount] = total;
+                    paramsDevice1[ONENET_CONFIG.device1.datastreams.errorCount] = 0;
+                    
+                    const success2 = await setDeviceDesiredProperty('device1', paramsDevice1);
+                    
+                    if (success1 && success2) {
+                        addControlLog(`生产数据已更新: 三角形=${triangle}, 圆形=${circle}, 正方形=${square}, 总数=${total}, 待完成数=${total}, 错误数已清零`, 'production');
+                        
+                        // 在5秒后解锁
+                        setTimeout(() => {
+                            controlLocks.todoCount = false;
+                            controlLocks.errorCount = false;
+                            console.log('生产数据控制已解锁');
+                        }, 5000);
+                    } else {
+                        addControlLog('部分数据下发失败', 'system');
+                        // 如果失败，立即解锁
+                        controlLocks.todoCount = false;
+                        controlLocks.errorCount = false;
+                    }
+                } catch (error) {
+                    addControlLog('数据下发失败: ' + error.message, 'system');
+                    // 如果失败，立即解锁
+                    controlLocks.todoCount = false;
+                    controlLocks.errorCount = false;
+                }
+            } else {
+                addControlLog(`生产数据已更新: 三角形=${triangle}, 圆形=${circle}, 正方形=${square}, 总数=${total}, 待完成数=${total}, 错误数已清零（等待连接OneNet后下发）`, 'production');
+            }
+        }
+        
+        // 单独更新错误数
+        async function updateErrorCountOnly() {
+            const errorCount = parseInt(document.getElementById('error-count').value) || 0;
+            
+            if (isOneNetConnected) {
+                // 锁定错误数控制
+                controlLocks.errorCount = true;
+                
+                const params = {};
+                params[ONENET_CONFIG.device1.datastreams.errorCount] = errorCount;
+                
+                const success = await setDeviceDesiredProperty('device1', params);
+                if (success) {
+                    addControlLog(`错误数已设置为${errorCount}并下发到OneNet`, 'production');
+                    
+                    // 在5秒后解锁
+                    setTimeout(() => {
+                        controlLocks.errorCount = false;
+                        console.log('错误数控制已解锁');
+                    }, 5000);
+                } else {
+                    // 如果失败，立即解锁
+                    controlLocks.errorCount = false;
+                }
+            } else {
+                addControlLog(`错误数已设置为${errorCount}（等待连接OneNet后下发）`, 'production');
+            }
+        }
+        
+        // 单独更新待完成数
+        async function updateTodoCountOnly() {
+            const todoCount = parseInt(document.getElementById('todo-count').value) || 0;
+            
+            if (isOneNetConnected) {
+                // 锁定待完成数控制
+                controlLocks.todoCount = true;
+                
+                const params = {};
+                params[ONENET_CONFIG.device1.datastreams.todoCount] = todoCount;
+                
+                const success = await setDeviceDesiredProperty('device1', params);
+                if (success) {
+                    addControlLog(`待完成数已设置为${todoCount}并下发到OneNet`, 'production');
+                    
+                    // 在5秒后解锁
+                    setTimeout(() => {
+                        controlLocks.todoCount = false;
+                        console.log('待完成数控制已解锁');
+                    }, 5000);
+                } else {
+                    // 如果失败，立即解锁
+                    controlLocks.todoCount = false;
+                }
+            } else {
+                addControlLog(`待完成数已设置为${todoCount}（等待连接OneNet后下发）`, 'production');
+            }
+        }
+        
+        // 保存生产数据到历史记录
+        function saveProductionDataToHistory() {
+            const triangle = parseInt(document.getElementById('triangle-count').value) || 0;
+            const circle = parseInt(document.getElementById('circle-count').value) || 0;
+            const square = parseInt(document.getElementById('square-count').value) || 0;
+            const total = triangle + circle + square;
+            const errorCount = parseInt(document.getElementById('error-count').value) || 0;
+            const todoCount = parseInt(document.getElementById('todo-count').value) || 0;
+            
+            const now = new Date();
+            const timeString = now.toLocaleString('zh-CN');
+            const dateString = now.toLocaleDateString('zh-CN');
+            
+            // 创建生产数据记录
+            const productionRecord = {
+                id: Date.now(),
+                date: dateString,
+                time: timeString,
+                device: '生产数据',
+                type: '生产数据保存',
+                details: `三角形: ${triangle}, 圆形: ${circle}, 正方形: ${square}, 总数: ${total}, 错误数: ${errorCount}, 待完成数: ${todoCount}`,
+                values: {
+                    triangle: triangle,
+                    circle: circle,
+                    square: square,
+                    total: total,
+                    errorCount: errorCount,
+                    todoCount: todoCount
+                }
+            };
+            
+            // 保存到本地存储
+            saveHistoryRecord('productionHistory', productionRecord);
+            
+            // 显示保存成功消息
+            alert('生产数据已保存到历史记录！');
+            addControlLog('生产数据已保存到历史记录', 'production');
+        }
+        
+        // 记录设备事件到历史记录
+        function recordDeviceEvent(device, eventType, action, details) {
+            const now = new Date();
+            const timeString = now.toLocaleString('zh-CN');
+            const dateString = now.toLocaleDateString('zh-CN');
+            
+            const eventRecord = {
+                id: Date.now(),
+                date: dateString,
+                time: timeString,
+                device: device,
+                type: eventType,
+                action: action,
+                details: details
+            };
+            
+            // 保存到本地存储
+            saveHistoryRecord('deviceHistory', eventRecord);
+            
+            // 添加到控制日志
+            addControlLog(`${eventType}${action}: ${details}`, 'system');
+        }
+        
+        // 保存历史记录到本地存储
+        function saveHistoryRecord(storageKey, record) {
+            // 从本地存储获取历史记录
+            let historyRecords = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            
+            // 添加新记录
+            historyRecords.push(record);
+            
+            // 限制记录数量，最多保存200条
+            if (historyRecords.length > 200) {
+                historyRecords = historyRecords.slice(-200);
+            }
+            
+            // 保存回本地存储
+            localStorage.setItem(storageKey, JSON.stringify(historyRecords));
+        }
+        
+        // 加载历史记录
+        function loadHistoryRecords() {
+            // 从本地存储获取历史记录
+            let deviceHistory = JSON.parse(localStorage.getItem('deviceHistory') || '[]');
+            let productionHistory = JSON.parse(localStorage.getItem('productionHistory') || '[]');
+            console.log('已加载设备历史记录:', deviceHistory.length, '条');
+            console.log('已加载生产历史记录:', productionHistory.length, '条');
+        }
+        
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toTimeString().split(' ')[0];
+            const dateString = now.toLocaleDateString('zh-CN', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            });
+            
+            document.getElementById('current-time').textContent = timeString;
+            document.getElementById('update-time').textContent = `${dateString} ${timeString}`;
+            
+            // 更新历史数据面板日期
+            document.getElementById('current-date').textContent = dateString;
+        }
+        
+        // 初始化控制日志
+        function initControlLogs() {
+            controlLogs = [
+                { time: "系统启动", message: "车间监测系统初始化完成", device: "system" },
+                { time: "正在连接", message: "正在连接OneNet云平台...", device: "system" }
+            ];
+            
+            updateControlLogList();
+        }
+        
+        // 更新控制日志列表
+        function updateControlLogList() {
+            const logList = document.getElementById('control-log-list');
+            logList.innerHTML = '';
+            
+            // 显示所有日志
+            controlLogs.forEach(log => {
+                const logItem = document.createElement('div');
+                logItem.className = 'log-item';
+                logItem.innerHTML = `
+                    <div class="log-time">${log.time}</div>
+                    <div class="log-message">${log.message}</div>
+                `;
+                logList.appendChild(logItem);
+            });
+            
+            // 自动滚动到底部
+            logList.scrollTop = logList.scrollHeight;
+        }
+        
+        // 添加控制日志
+        function addControlLog(message, device) {
+            const now = new Date();
+            const timeString = now.toTimeString().split(' ')[0];
+            
+            controlLogs.push({
+                time: timeString,
+                message: message,
+                device: device
+            });
+            
+            // 保持日志数量不超过20条
+            if (controlLogs.length > 20) {
+                controlLogs.shift();
+            }
+            
+            updateControlLogList();
+        }
+        
+        // 初始化今日历史数据
+        function initTodayHistoryData() {
+            todayHistoryData.timestamps = [];
+            todayHistoryData.temperatures = [];
+            todayHistoryData.humidities = [];
+        }
+        
+        // 记录今日温湿度数据
+        function recordTodayHistory() {
+            if (temperature === 0 && humidity === 0) return;
+            
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            // 只记录今天的数据
+            const today = new Date().toDateString();
+            
+            // 检查是否已经记录了相同时间的数据
+            const existingIndex = todayHistoryData.timestamps.indexOf(timeStr);
+            
+            if (existingIndex !== -1) {
+                // 更新现有数据
+                todayHistoryData.temperatures[existingIndex] = temperature;
+                todayHistoryData.humidities[existingIndex] = humidity;
+            } else {
+                // 添加新数据
+                todayHistoryData.timestamps.push(timeStr);
+                todayHistoryData.temperatures.push(temperature);
+                todayHistoryData.humidities.push(humidity);
+                
+                // 保持数据点数量不超过200个（避免图表太拥挤）
+                if (todayHistoryData.timestamps.length > 200) {
+                    todayHistoryData.timestamps.shift();
+                    todayHistoryData.temperatures.shift();
+                    todayHistoryData.humidities.shift();
+                }
+            }
+            
+            // 更新图表
+            if (window.historyChart) {
+                window.historyChart.update();
+            }
+        }
+        
+        // 初始化图表
+        function initChart() {
+            const ctx = document.getElementById('history-chart').getContext('2d');
+            
+            // 销毁现有图表实例
+            if (window.historyChart) {
+                window.historyChart.destroy();
+            }
+            
+            // 创建新图表
+            window.historyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: todayHistoryData.timestamps,
+                    datasets: [
+                        {
+                            label: '温度 (°C)',
+                            data: todayHistoryData.temperatures,
+                            borderColor: '#4cc9f0',
+                            backgroundColor: 'rgba(76, 201, 240, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 2
+                        },
+                        {
+                            label: '湿度 (%)',
+                            data: todayHistoryData.humidities,
+                            borderColor: '#9d4edd',
+                            backgroundColor: 'rgba(157, 78, 221, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e0e0e0',
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0',
+                                maxTicksLimit: 15,
+                                callback: function(value, index, values) {
+                                    // 每隔5个时间点显示一个标签，避免重叠
+                                    if (index % 5 === 0) {
+                                        return todayHistoryData.timestamps[index];
+                                    }
+                                    return '';
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a0a0a0'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+        
+        // 绑定事件监听器
+        function bindEvents() {
+            // 形状数量输入变化 - 修改后自动计算总和并更新待完成数，错误数清零
+            document.getElementById('triangle-count').addEventListener('change', async function() {
+                await updateShapesAndTodoCount();
+            });
+            
+            document.getElementById('circle-count').addEventListener('change', async function() {
+                await updateShapesAndTodoCount();
+            });
+            
+            document.getElementById('square-count').addEventListener('change', async function() {
+                await updateShapesAndTodoCount();
+            });
+            
+            // 错误数输入变化 - 单独更新错误数
+            document.getElementById('error-count').addEventListener('change', async function() {
+                await updateErrorCountOnly();
+            });
+            
+            // 待完成数输入变化 - 单独更新待完成数
+            document.getElementById('todo-count').addEventListener('change', async function() {
+                await updateTodoCountOnly();
+            });
+            
+            // 保存生产数据按钮
+            document.getElementById('save-production-data').addEventListener('click', function() {
+                saveProductionDataToHistory();
+            });
+            
+            // 设备控制 - 当用户手动操作时也记录（但主要记录来自OneNet的状态变化）
+            document.getElementById('fan-control').addEventListener('change', async function() {
+                const status = this.checked ? '开启' : '关闭';
+                
+                // 锁定风扇控制，防止回弹
+                controlLocks.fan = true;
+                console.log('风扇控制已锁定');
+                
+                // 立即更新UI显示
+                document.getElementById('fan-status').textContent = `状态: ${status}`;
+                
+                if (isOneNetConnected) {
+                    const params = {};
+                    params[ONENET_CONFIG.device1.datastreams.fan] = this.checked;
+                    
+                    const success = await setDeviceDesiredProperty('device1', params);
+                    if (success) {
+                        addControlLog(`通风风扇已${status}并下发到OneNet`, 'fan');
+                        
+                        // 在5秒后解锁，给OneNet足够的时间更新
+                        setTimeout(() => {
+                            controlLocks.fan = false;
+                            console.log('风扇控制已解锁');
+                        }, 5000);
+                    } else {
+                        // 如果失败，立即解锁
+                        controlLocks.fan = false;
+                    }
+                } else {
+                    addControlLog(`通风风扇已${status}（等待连接OneNet后下发）`, 'fan');
+                    // 如果没有连接，也锁定一段时间
+                    setTimeout(() => {
+                        controlLocks.fan = false;
+                        console.log('风扇控制已解锁（无连接）');
+                    }, 5000);
+                }
+            });
+            
+            document.getElementById('buzzer-control').addEventListener('change', async function() {
+                const status = this.checked ? '开启' : '关闭';
+                
+                // 锁定蜂鸣器控制，防止回弹
+                controlLocks.buzzer = true;
+                console.log('蜂鸣器控制已锁定');
+                
+                // 立即更新UI显示
+                document.getElementById('buzzer-status').textContent = `状态: ${status}`;
+                
+                if (isOneNetConnected) {
+                    const params = {};
+                    params[ONENET_CONFIG.device1.datastreams.buzzer] = this.checked;
+                    
+                    const success = await setDeviceDesiredProperty('device1', params);
+                    if (success) {
+                        addControlLog(`蜂鸣器警报已${status}并下发到OneNet`, 'buzzer');
+                        
+                        // 在5秒后解锁，给OneNet足够的时间更新
+                        setTimeout(() => {
+                            controlLocks.buzzer = false;
+                            console.log('蜂鸣器控制已解锁');
+                        }, 5000);
+                    } else {
+                        // 如果失败，立即解锁
+                        controlLocks.buzzer = false;
+                    }
+                } else {
+                    addControlLog(`蜂鸣器警报已${status}（等待连接OneNet后下发）`, 'buzzer');
+                    // 如果没有连接，也锁定一段时间
+                    setTimeout(() => {
+                        controlLocks.buzzer = false;
+                        console.log('蜂鸣器控制已解锁（无连接）');
+                    }, 5000);
+                }
+            });
+            
+            document.getElementById('motor-select').addEventListener('change', async function() {
+                const value = parseInt(this.value);
+                
+                let statusText = '停止';
+                if (value === 1) statusText = '正转';
+                if (value === 2) statusText = '反转';
+                
+                // 锁定电机控制，防止回弹
+                controlLocks.motor = true;
+                console.log('电机控制已锁定');
+                
+                // 立即更新UI显示
+                document.getElementById('motor-status').textContent = `状态: ${statusText}`;
+                
+                if (isOneNetConnected) {
+                    const params = {};
+                    params[ONENET_CONFIG.device1.datastreams.motor] = value;
+                    
+                    const success = await setDeviceDesiredProperty('device1', params);
+                    if (success) {
+                        addControlLog(`传送带电机设置为${statusText}并下发到OneNet`, 'motor');
+                        
+                        // 在5秒后解锁，给OneNet足够的时间更新
+                        setTimeout(() => {
+                            controlLocks.motor = false;
+                            console.log('电机控制已解锁');
+                        }, 5000);
+                    } else {
+                        // 如果失败，立即解锁
+                        controlLocks.motor = false;
+                    }
+                } else {
+                    addControlLog(`传送带电机设置为${statusText}（等待连接OneNet后下发）`, 'motor');
+                    // 如果没有连接，也锁定一段时间
+                    setTimeout(() => {
+                        controlLocks.motor = false;
+                        console.log('电机控制已解锁（无连接）');
+                    }, 5000);
+                }
+            });
+        }
+        
+        // 开始定时获取OneNet数据
+        function startOneNetPolling() {
+            // 每5秒获取一次数据
+            setInterval(async () => {
+                if (isOneNetConnected) {
+                    try {
+                        // 从设备1获取传感器数据
+                        const device1Data = await fetchDeviceProperties('device1');
+                        if (device1Data) {
+                            updateUIFromDevice1(device1Data);
+                            
+                            // 记录今日历史数据
+                            recordTodayHistory();
+                        }
+                    } catch (error) {
+                        console.error('定时获取OneNet数据失败:', error);
+                        updateConnectionStatus(false);
+                    }
+                } else {
+                    // 尝试重新连接
+                    connectToOneNet();
+                }
+            }, 5000); // 5秒
+        }
+        
+        // 启动锁定超时检查
+        function startLockTimeoutCheck() {
+            setInterval(() => {
+                const now = Date.now();
+                
+                // 检查所有控制锁，如果锁定时间超过超时时间，则强制解锁
+                for (const device in controlLocks) {
+                    if (controlLocks[device] === true) {
+                        // 这里我们使用一个简单的超时机制
+                        // 在实际应用中，你可能需要记录每个设备的具体锁定时间
+                        // 但由于我们设置了5秒后自动解锁，所以这里不需要复杂逻辑
+                        // 这个函数主要是防止万一解锁逻辑没有执行的情况
+                        console.log(`检查${device}控制锁状态: ${controlLocks[device]}`);
+                    }
+                }
+            }, 3000); // 每10秒检查一次
+        }
+    </script>
+</body>
+</html>

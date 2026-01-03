@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设备状态历史 - 智慧工坊</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .back-btn {
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 201, 240, 0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+            margin-top: 8px;
+        }
+        
+        .history-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .device-history-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .device-history-card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #4cc9f0;
+            border-bottom: 2px solid rgba(76, 201, 240, 0.3);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .history-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .history-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+        
+        .history-list::-webkit-scrollbar-thumb {
+            background: rgba(76, 201, 240, 0.5);
+            border-radius: 3px;
+        }
+        
+        .history-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #4cc9f0;
+            font-size: 0.85rem;
+        }
+        
+        .history-item-time {
+            color: #a0a0a0;
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+        }
+        
+        .history-item-details {
+            color: #e0e0e0;
+            line-height: 1.4;
+        }
+        
+        .history-item.warning {
+            border-left-color: #f87171;
+        }
+        
+        .history-item.success {
+            border-left-color: #4ade80;
+        }
+        
+        .history-item.info {
+            border-left-color: #4cc9f0;
+        }
+        
+        .history-item.purple {
+            border-left-color: #9d4edd;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #a0a0a0;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .empty-state i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #4cc9f0;
+            opacity: 0.5;
+        }
+        
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+        
+        .production-history-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .production-history-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #4cc9f0;
+            border-bottom: 2px solid rgba(76, 201, 240, 0.3);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .production-history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .production-history-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #4cc9f0;
+        }
+        
+        .production-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .production-card-time {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+        }
+        
+        .production-card-values {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        
+        .value-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .value-label {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+        }
+        
+        .value-number {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #4cc9f0;
+        }
+        
+        .clear-btn {
+            background: linear-gradient(90deg, #f87171, #ef4444);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(248, 113, 113, 0.3);
+        }
+        
+        .stats-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-icon {
+            font-size: 1.5rem;
+            color: #4cc9f0;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4cc9f0;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .history-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>
+                <a href="dashboard.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> 返回主页面
+                </a>
+                <i class="fas fa-history"></i> 设备状态历史记录
+                <a href="visualization.html" class="back-btn">
+                    <i class="fas fa-chart-pie"></i> 数据可视化
+                </a>
+            </h1>
+            <p>自动记录OneNet云平台设备状态变化</p>
+        </header>
+        
+        <div class="history-container">
+            <div class="device-history-card">
+                <h2><i class="fas fa-smog"></i> 烟雾传感器</h2>
+                <div class="history-list" id="smoke-history">
+                    <!-- 烟雾传感器历史将通过JavaScript动态添加 -->
+                </div>
+            </div>
+            
+            <div class="device-history-card">
+                <h2><i class="fas fa-fan"></i> 风扇状态</h2>
+                <div class="history-list" id="fan-history">
+                    <!-- 风扇历史将通过JavaScript动态添加 -->
+                </div>
+            </div>
+            
+            <div class="device-history-card">
+                <h2><i class="fas fa-bell"></i> 蜂鸣器状态</h2>
+                <div class="history-list" id="buzzer-history">
+                    <!-- 蜂鸣器历史将通过JavaScript动态添加 -->
+                </div>
+            </div>
+            
+            <div class="device-history-card">
+                <h2><i class="fas fa-cogs"></i> 电机状态</h2>
+                <div class="history-list" id="motor-history">
+                    <!-- 电机历史将通过JavaScript动态添加 -->
+                </div>
+            </div>
+        </div>
+        
+        <section class="production-history-section">
+            <h2>
+                <i class="fas fa-boxes"></i> 生产数据保存历史
+                <button class="clear-btn" id="clear-production-history">
+                    <i class="fas fa-trash"></i> 清空
+                </button>
+            </h2>
+            <div class="production-history-grid" id="production-history">
+                <!-- 生产数据历史将通过JavaScript动态添加 -->
+            </div>
+        </section>
+        
+        <section class="stats-section">
+            <h2><i class="fas fa-chart-bar"></i> 统计信息</h2>
+            <div class="stats-grid" id="stats-info">
+                <!-- 统计信息将通过JavaScript动态添加 -->
+            </div>
+        </section>
+        
+        <footer class="footer">
+            <p>车间监测系统历史记录 © 2023 | 版本 1.0.0 | 最后更新: <span id="current-time">--:--:--</span></p>
+        </footer>
+    </div>
+
+    <script>
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 更新时间显示
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // 加载历史记录
+            loadHistoryRecords();
+            
+            // 绑定事件监听器
+            bindEvents();
+        });
+        
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toTimeString().split(' ')[0];
+            const dateString = now.toLocaleDateString('zh-CN', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            });
+            
+            document.getElementById('current-time').textContent = `${dateString} ${timeString}`;
+        }
+        
+        // 加载历史记录
+        function loadHistoryRecords() {
+            // 从本地存储获取历史记录
+            let deviceHistory = JSON.parse(localStorage.getItem('deviceHistory') || '[]');
+            let productionHistory = JSON.parse(localStorage.getItem('productionHistory') || '[]');
+            
+            // 按时间倒序排序（最新的在前）
+            deviceHistory.sort((a, b) => b.id - a.id);
+            productionHistory.sort((a, b) => b.id - a.id);
+            
+            // 显示设备历史
+            displayDeviceHistory(deviceHistory);
+            
+            // 显示生产数据历史
+            displayProductionHistory(productionHistory);
+            
+            // 显示统计信息
+            displayStats(deviceHistory, productionHistory);
+        }
+        
+        // 显示设备历史
+        function displayDeviceHistory(deviceHistory) {
+            // 分离不同类型的历史记录
+            const smokeHistory = deviceHistory.filter(record => record.type === '烟雾传感器');
+            const fanHistory = deviceHistory.filter(record => record.type === '风扇');
+            const buzzerHistory = deviceHistory.filter(record => record.type === '蜂鸣器');
+            const motorHistory = deviceHistory.filter(record => record.type === '电机');
+            const otherHistory = deviceHistory.filter(record => 
+                !['烟雾传感器', '风扇', '蜂鸣器', '电机'].includes(record.type)
+            );
+            
+            // 显示烟雾传感器历史
+            displayHistoryList('smoke-history', smokeHistory, 'warning');
+            
+            // 显示风扇历史
+            displayHistoryList('fan-history', fanHistory, 'info');
+            
+            // 显示蜂鸣器历史
+            displayHistoryList('buzzer-history', buzzerHistory, 'success');
+            
+            // 显示电机历史
+            displayHistoryList('motor-history', motorHistory, 'purple');
+        }
+        
+        // 显示历史列表
+        function displayHistoryList(elementId, historyList, itemClass) {
+            const element = document.getElementById(elementId);
+            
+            if (historyList.length === 0) {
+                element.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clock"></i>
+                        <p>暂无历史记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            element.innerHTML = '';
+            
+            // 只显示最新的10条记录
+            const recentHistory = historyList.slice(0, 10);
+            
+            recentHistory.forEach(record => {
+                const historyItem = document.createElement('div');
+                historyItem.className = `history-item ${itemClass}`;
+                
+                historyItem.innerHTML = `
+                    <div class="history-item-time">${record.time}</div>
+                    <div class="history-item-details">${record.details}</div>
+                `;
+                
+                element.appendChild(historyItem);
+            });
+        }
+        
+        // 显示生产数据历史
+        function displayProductionHistory(productionHistory) {
+            const element = document.getElementById('production-history');
+            
+            if (productionHistory.length === 0) {
+                element.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: #a0a0a0;">
+                        <i class="fas fa-box-open" style="font-size: 2rem; margin-bottom: 10px; color: #4cc9f0; opacity: 0.5;"></i>
+                        <p>暂无生产数据保存记录</p>
+                        <p style="font-size: 0.8rem; margin-top: 5px;">在主页面点击"保存生产数据"按钮保存记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            element.innerHTML = '';
+            
+            // 只显示最新的6条记录
+            const recentHistory = productionHistory.slice(0, 6);
+            
+            recentHistory.forEach(record => {
+                const historyCard = document.createElement('div');
+                historyCard.className = 'production-history-card';
+                
+                historyCard.innerHTML = `
+                    <div class="production-card-header">
+                        <div style="font-weight: 600; color: #4cc9f0;">生产数据保存</div>
+                        <div class="production-card-time">${record.time}</div>
+                    </div>
+                    <div class="production-card-values">
+                        <div class="value-item">
+                            <div class="value-label">三角形</div>
+                            <div class="value-number">${record.values.triangle}</div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-label">圆形</div>
+                            <div class="value-number">${record.values.circle}</div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-label">正方形</div>
+                            <div class="value-number">${record.values.square}</div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-label">总数</div>
+                            <div class="value-number">${record.values.total}</div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-label">错误数</div>
+                            <div class="value-number">${record.values.errorCount}</div>
+                        </div>
+                        <div class="value-item">
+                            <div class="value-label">待完成</div>
+                            <div class="value-number">${record.values.todoCount}</div>
+                        </div>
+                    </div>
+                `;
+                
+                element.appendChild(historyCard);
+            });
+        }
+        
+        // 显示统计信息
+        function displayStats(deviceHistory, productionHistory) {
+            const statsInfo = document.getElementById('stats-info');
+            
+            // 计算统计数据
+            const totalDeviceEvents = deviceHistory.length;
+            const totalProductionSaves = productionHistory.length;
+            const today = new Date().toLocaleDateString('zh-CN');
+            
+            // 今日事件数量
+            const todayDeviceEvents = deviceHistory.filter(record => record.date === today).length;
+            const todayProductionSaves = productionHistory.filter(record => record.date === today).length;
+            
+            // 设备事件类型统计
+            const fanEvents = deviceHistory.filter(record => record.type === '风扇').length;
+            const buzzerEvents = deviceHistory.filter(record => record.type === '蜂鸣器').length;
+            const motorEvents = deviceHistory.filter(record => record.type === '电机').length;
+            const smokeEvents = deviceHistory.filter(record => record.type === '烟雾传感器').length;
+            
+            statsInfo.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-microchip"></i></div>
+                    <div class="stat-label">总设备事件</div>
+                    <div class="stat-value">${totalDeviceEvents}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-boxes"></i></div>
+                    <div class="stat-label">总生产保存</div>
+                    <div class="stat-value">${totalProductionSaves}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+                    <div class="stat-label">今日设备事件</div>
+                    <div class="stat-value">${todayDeviceEvents}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+                    <div class="stat-label">今日生产保存</div>
+                    <div class="stat-value">${todayProductionSaves}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-fan"></i></div>
+                    <div class="stat-label">风扇事件</div>
+                    <div class="stat-value">${fanEvents}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-bell"></i></div>
+                    <div class="stat-label">蜂鸣器事件</div>
+                    <div class="stat-value">${buzzerEvents}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-cogs"></i></div>
+                    <div class="stat-label">电机事件</div>
+                    <div class="stat-value">${motorEvents}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-smog"></i></div>
+                    <div class="stat-label">烟雾报警</div>
+                    <div class="stat-value">${smokeEvents}</div>
+                </div>
+            `;
+        }
+        
+        // 绑定事件监听器
+        function bindEvents() {
+            // 清空生产数据历史
+            document.getElementById('clear-production-history').addEventListener('click', function() {
+                if (confirm('确定要清空所有生产数据历史记录吗？此操作不可恢复。')) {
+                    localStorage.removeItem('productionHistory');
+                    loadHistoryRecords();
+                    alert('生产数据历史记录已清空！');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

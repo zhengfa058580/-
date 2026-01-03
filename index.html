@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧工坊 - 登录</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- 自定义Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        industrial: {
+                            dark: '#1E293B',
+                            primary: '#2563EB',
+                            secondary: '#475569',
+                            accent: '#F97316',
+                            light: '#F1F5F9'
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .sensor-card {
+                @apply bg-industrial-dark/80 backdrop-blur-sm rounded-lg p-4 border border-industrial-secondary/30 shadow-lg;
+            }
+            .form-input {
+                @apply w-full px-4 py-2 rounded-lg bg-industrial-dark/50 border border-industrial-secondary/50 text-industrial-light focus:outline-none focus:ring-2 focus:ring-industrial-primary/50 transition-all;
+            }
+            .btn-primary {
+                @apply w-full px-4 py-2 rounded-lg bg-industrial-primary text-white font-medium hover:bg-industrial-primary/80 transition-all shadow-md;
+            }
+            .time-card {
+                @apply bg-industrial-dark/80 backdrop-blur-sm rounded-lg p-4 border border-industrial-secondary/30 shadow-lg flex items-center justify-between;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-industrial-dark to-industrial-secondary/80 text-industrial-light font-inter flex items-center justify-center p-4">
+    <!-- 主容器 -->
+    <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- 左侧：福州温湿度+当前时间区域 -->
+        <div class="flex flex-col gap-6 justify-center">
+            <div class="text-center mb-2">
+                <h1 class="text-[clamp(2rem,5vw,3rem)] font-bold text-industrial-primary mb-2">智慧工坊——智慧车间全景监控与自动化管理平台</h1>
+                <p class="text-industrial-secondary/80">实时监控车间环境数据</p>
+            </div>
+            
+            <!-- 实时当前时间卡片 -->
+            <div class="time-card">
+                <h3 class="text-lg font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-clock text-industrial-primary"></i>
+                    当前时间
+                </h3>
+                <span id="current-time" class="text-xl font-bold text-industrial-accent">2025-12-12 15:30:25</span>
+            </div>
+            
+            <!-- 福州温度监测卡片 -->
+            <div class="sensor-card">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium flex items-center gap-2">
+                        <i class="fa-solid fa-temperature-half text-industrial-accent"></i>
+                        福州今日温度
+                    </h3>
+                    <span class="text-sm text-industrial-secondary/80">实时监测</span>
+                </div>
+                <div class="flex items-end justify-between">
+                    <span id="temperature" class="text-4xl font-bold">18.5</span>
+                    <span class="text-2xl mb-1">°C</span>
+                </div>
+                <div class="w-full h-2 bg-industrial-secondary/30 rounded-full mt-4 overflow-hidden">
+                    <div id="temp-progress" class="h-full bg-industrial-accent rounded-full" style="width: 55%"></div>
+                </div>
+                <p class="text-xs text-industrial-secondary/80 mt-2">今日温度范围：15°C ~ 22°C</p>
+            </div>
+            
+            <!-- 福州湿度监测卡片 -->
+            <div class="sensor-card">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium flex items-center gap-2">
+                        <i class="fa-solid fa-droplet text-industrial-primary"></i>
+                        福州今日湿度
+                    </h3>
+                    <span class="text-sm text-industrial-secondary/80">实时监测</span>
+                </div>
+                <div class="flex items-end justify-between">
+                    <span id="humidity" class="text-4xl font-bold">75.2</span>
+                    <span class="text-2xl mb-1">%</span>
+                </div>
+                <div class="w-full h-2 bg-industrial-secondary/30 rounded-full mt-4 overflow-hidden">
+                    <div id="hum-progress" class="h-full bg-industrial-primary rounded-full" style="width: 75%"></div>
+                </div>
+                <p class="text-xs text-industrial-secondary/80 mt-2">今日湿度范围：65% ~ 80%</p>
+            </div>
+            
+            <!-- 设备状态卡片 -->
+            <div class="sensor-card">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium flex items-center gap-2">
+                        <i class="fa-solid fa-server text-green-500"></i>
+                        设备状态
+                    </h3>
+                    <span class="text-sm bg-green-500/20 text-green-500 px-2 py-1 rounded-full">正常运行</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-satellite-dish text-industrial-primary"></i>
+                        <span>数据传输：正常</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-industrial-primary"></i>
+                        <span>系统安全：已认证</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右侧：登录注册表单 -->
+        <div class="bg-industrial-dark/70 backdrop-blur-md rounded-xl shadow-2xl border border-industrial-secondary/30 overflow-hidden">
+            <div class="flex border-b border-industrial-secondary/30">
+                <button id="login-tab" class="flex-1 py-4 px-6 text-center font-medium text-white border-b-2 border-industrial-primary">登录</button>
+                <button id="register-tab" class="flex-1 py-4 px-6 text-center font-medium text-industrial-secondary/80 hover:text-white transition-colors">注册</button>
+            </div>
+            
+            <!-- 登录表单 -->
+            <div id="login-form" class="p-8">
+                <h2 class="text-2xl font-bold mb-6">欢迎登录</h2>
+                <form id="login-form-element">
+                    <div class="mb-4">
+                        <label class="block mb-2 text-sm font-medium text-industrial-secondary/90">用户名</label>
+                        <input type="text" id="login-username" class="form-input" placeholder="请输入用户名" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block mb-2 text-sm font-medium text-industrial-secondary/90">密码</label>
+                        <input type="password" id="login-password" class="form-input" placeholder="请输入密码" required>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-right-to-bracket mr-2"></i>登录系统
+                    </button>
+                    <div class="mt-4 text-center text-sm text-industrial-secondary/80">
+                        <a href="#" class="hover:text-industrial-primary transition-colors">忘记密码？</a>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 注册表单 -->
+            <div id="register-form" class="p-8 hidden">
+                <h2 class="text-2xl font-bold mb-6">账号注册</h2>
+                <form id="register-form-element">
+                    <div class="mb-4">
+                        <label class="block mb-2 text-sm font-medium text-industrial-secondary/90">用户名</label>
+                        <input type="text" id="register-username" class="form-input" placeholder="请设置用户名" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block mb-2 text-sm font-medium text-industrial-secondary/90">密码</label>
+                        <input type="password" id="register-password" class="form-input" placeholder="请设置密码（至少6位）" required minlength="6">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block mb-2 text-sm font-medium text-industrial-secondary/90">确认密码</label>
+                        <input type="password" id="register-confirm" class="form-input" placeholder="请再次输入密码" required>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-user-plus mr-2"></i>创建账号
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 表单切换逻辑
+        const loginTab = document.getElementById('login-tab');
+        const registerTab = document.getElementById('register-tab');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+
+        loginTab.addEventListener('click', () => {
+            loginTab.classList.add('text-white', 'border-industrial-primary');
+            loginTab.classList.remove('text-industrial-secondary/80');
+            registerTab.classList.remove('text-white', 'border-industrial-primary');
+            registerTab.classList.add('text-industrial-secondary/80');
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+        });
+
+        registerTab.addEventListener('click', () => {
+            registerTab.classList.add('text-white', 'border-industrial-primary');
+            registerTab.classList.remove('text-industrial-secondary/80');
+            loginTab.classList.remove('text-white', 'border-industrial-primary');
+            loginTab.classList.add('text-industrial-secondary/80');
+            registerForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        });
+
+        // 2. 实时更新当前时间
+        function updateCurrentTime() {
+            const now = new Date();
+            // 格式化时间：YYYY-MM-DD HH:MM:SS
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hour = String(now.getHours()).padStart(2, '0');
+            const minute = String(now.getMinutes()).padStart(2, '0');
+            const second = String(now.getSeconds()).padStart(2, '0');
+            
+            const timeStr = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+            document.getElementById('current-time').textContent = timeStr;
+        }
+        // 初始更新 + 每秒更新
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 1000);
+
+        // 3. 获取福州今日温湿度（对接和风天气API）
+        async function getFuzhouWeather() {
+            // 替换为自己的和风天气API Key（免费注册获取：https://dev.qweather.com/）
+            const API_KEY = 'YOUR_API_KEY';
+            // 福州的城市ID（可通过和风天气城市搜索API获取）
+            const CITY_ID = '101230101';
+            
+            try {
+                // 调用和风天气实时天气API
+                const response = await fetch(`/v7/weather/now?location=${CITY_ID}&key=${API_KEY}`);
+                const data = await response.json();https://devapi.qweather.com
+                
+                if (data.code === '200') {
+                    // 成功获取真实数据
+                    const temp = data.now.temp; // 实时温度
+                    const hum = data.now.humidity; // 实时湿度
+                    
+                    // 更新页面显示
+                    document.getElementById('temperature').textContent = temp;
+                    document.getElementById('humidity').textContent = hum;
+                    
+                    // 更新进度条（温度：0°C=0%，35°C=100%；湿度：0%=0%，100%=100%）
+                    const tempProgress = (temp / 35) * 100;
+                    const humProgress = (hum / 100) * 100;
+                    document.getElementById('temp-progress').style.width = `${tempProgress}%`;
+                    document.getElementById('hum-progress').style.width = `${humProgress}%`;
+                } else {
+                    // API调用失败，使用福州今日模拟数据
+                    useFuzhouMockData();
+                }
+            } catch (error) {
+                // 网络错误/跨域问题，使用模拟数据
+                console.log('获取真实天气失败，使用模拟数据：', error);
+                useFuzhouMockData();
+            }
+        }
+
+        // 福州今日温湿度模拟数据（API不可用时兜底）
+        function useFuzhouMockData() {
+            // 福州今日典型温湿度（冬季：15-22°C，湿度70-80%）
+            const temp = '19.2'; 
+            const hum = '76.5';
+            
+            document.getElementById('temperature').textContent = temp;
+            document.getElementById('humidity').textContent = hum;
+            
+            const tempProgress = (temp / 35) * 100;
+            const humProgress = (hum / 100) * 100;
+            document.getElementById('temp-progress').style.width = `${tempProgress}%`;
+            document.getElementById('hum-progress').style.width = `${humProgress}%`;
+        }
+
+        // 初始化获取福州温湿度
+        getFuzhouWeather();
+        // 每10分钟更新一次温湿度
+        setInterval(getFuzhouWeather, 600000);
+
+        // 4. 登录表单提交处理（指定账号：fzzy/12345678）
+        document.getElementById('login-form-element').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            // 仅允许用户名fzzy、密码12345678登录
+            if (username === 'fzzy' && password === '12345678') {
+                // 直接跳转到index页面
+                window.location.href = 'dashboard.html';
+            } else {
+                // 用户名/密码错误提示
+                alert('用户名或密码错误！正确账号：\n用户名：fzzy\n密码：12345678');
+            }
+        });
+
+        // 5. 注册表单提交处理
+        document.getElementById('register-form-element').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPwd = document.getElementById('register-confirm').value;
+            
+            // 表单验证
+            if (!username) {
+                alert('请输入用户名');
+                return;
+            }
+            if (password.length < 6) {
+                alert('密码长度不能少于6位');
+                return;
+            }
+            if (password !== confirmPwd) {
+                alert('两次输入的密码不一致');
+                return;
+            }
+            
+            // 模拟注册成功
+            alert('注册成功！请使用账号登录（仅测试：正式登录仍需用fzzy/12345678）');
+            // 切回登录表单
+            loginTab.click();
+            // 填充用户名到登录表单
+            document.getElementById('login-username').value = username;
+        });
+    </script>
+</body>
+</html>
